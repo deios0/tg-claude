@@ -13,6 +13,17 @@ from app.tools import TOOLS
 logger = logging.getLogger(__name__)
 
 
+def _thinking_off(model: str) -> dict:
+    """Turn thinking OFF for Sonnet 5.5, so max_tokens=4000 stays the budget of the reply alone, as before.
+
+    {"type": "between_tools"} is Sonnet 5.5's off switch: it answers 400 to {"type": "disabled"} and accepts
+    between_tools with system and tools (checked against the live API on 1 Dec 2026). Other models get nothing.
+    """
+    if model.startswith("claude-sonnet-5-5"):
+        return {"thinking": {"type": "between_tools"}}
+    return {}
+
+
 async def _load_context(user_id: int) -> str:
     """Load facts and pending reminders for the user."""
     async with get_session() as session:
@@ -143,6 +154,7 @@ async def chat_response(user_message: str, user_id: int) -> tuple[str, list[dict
         messages=messages,
         tools=TOOLS,
         max_tokens=4000,
+        **_thinking_off(config.model),
     )
 
     # 6. Tool use loop
@@ -171,12 +183,15 @@ async def chat_response(user_message: str, user_id: int) -> tuple[str, list[dict
             messages=messages,
             tools=TOOLS,
             max_tokens=4000,
+            **_thinking_off(config.model),
         )
 
-    # 7. Extract final text
+    # 7. Extract final text. In the Messages API the reply to the user is carried only by blocks of type "text";
+    # the other block types a response can hold here (thinking, redacted_thinking, tool_use) are internal. Checking
+    # the type, not hasattr(.text), keeps that true even if a future block type gains a text-like field.
     text = ""
     for block in response.content:
-        if hasattr(block, "text"):
+        if getattr(block, "type", None) == "text":
             text += block.text
 
     # 8. Save assistant response
