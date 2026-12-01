@@ -154,7 +154,7 @@ Claude reads the tool's `description` and `input_schema` and decides when to cal
 | `ANTHROPIC_API_KEY` | Yes | — | From console.anthropic.com |
 | `BOT_NAME` | No | `Assistant` | Bot display name |
 | `SYSTEM_PROMPT` | No | Generic assistant | Claude's system prompt |
-| `CLAUDE_MODEL` | No | `claude-sonnet-4-5-20250929` | Claude model ID |
+| `CLAUDE_MODEL` | No | `claude-sonnet-5-5` | Claude model ID |
 | `DATABASE_URL` | No | `sqlite+aiosqlite:///data/bot.db` | SQLAlchemy async URL |
 
 ## Switching to PostgreSQL

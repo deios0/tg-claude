@@ -22,5 +22,5 @@ def load_config() -> Config:
             "You are a helpful personal assistant. Be concise and friendly.",
         ),
         database_url=os.environ.get("DATABASE_URL", "sqlite+aiosqlite:///data/bot.db"),
-        model=os.environ.get("CLAUDE_MODEL", "claude-sonnet-4-5-20250929"),
+        model=os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-5"),
     )
